@@ -1,0 +1,5 @@
+rpi4.build is copied unmodified from https://github.com/qnx/bsp_raspberrypi-bcm2711-rpi4
+(images/rpi4.build, branch main, fetched 2026-12-05). Copyright QNX Software Systems /
+BlackBerry Limited, licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0). NeutrinoLens uses it only as a test input:
+the official QNX SDP 8.0 BSP buildfile must audit with no errors and no warnings.

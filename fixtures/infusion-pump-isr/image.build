@@ -1,0 +1,44 @@
+###############################################################################
+## Infusion pump controller - image 4.0.0-rc1 (QNX SDP 8.0, i.MX 8M Mini)
+###############################################################################
+[image=0x40480000]
+[virtual=aarch64le,raw] boot = {
+    startup-pump-imx8mm -v -W
+    PATH=/proc/boot:/bin:/usr/bin:/sbin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr -v -n
+}
+
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    display_msg "Pump controller 4.0.0-rc1"
+
+    devc-sermx1 -e -F -S -c80000000 -u2 0x30890000,59
+    devc-sermx1 -e -F -c80000000 -u1 0x30860000,58
+    reopen /dev/ser1
+
+    pump_ctrl -m /dev/ser2 -b 4.0 &
+    alarm_mgr &
+
+    tracelogger -w -c -f /dev/shmem/pump.kev &
+    nlens_probe -s 5 &
+
+    [+session] ksh &
+}
+
+[uid=0 gid=0]
+[type=link] /bin/sh=/bin/ksh
+[type=link] /tmp=/dev/shmem
+
+ldqnx-64.so.2=ldqnx-64.so.2
+/lib/libgcc_s.so=libgcc_s.so
+/lib/libm.so=libm.so
+/lib/libslog2.so=libslog2.so
+
+/sbin/devc-sermx1=devc-sermx1
+/usr/bin/pump_ctrl=pump_ctrl
+/usr/bin/alarm_mgr=alarm_mgr
+[+raw] /usr/lib/libdose.so=libdose.so
+/usr/bin/nlens_probe=nlens_probe
+/usr/sbin/tracelogger=tracelogger
+/bin/ksh=ksh
+/bin/pidin=pidin
+/bin/slog2info=slog2info

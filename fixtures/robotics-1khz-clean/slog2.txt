@@ -1,0 +1,4 @@
+Dec 05 09:30:00.120   motion_ctrl.16392      default*      2    1      SLOG2_INFO     servo loop armed: 1 kHz, 6 axes, budget 400 us
+Dec 05 09:30:00.140   nlens_probe.28683      default*      1    7      SLOG2_INFO     NLENS_SYNC seq=1
+Dec 05 09:30:00.270   ecat_master.12295      default*      1    2      SLOG2_INFO     EtherCAT cycle 1000 us, 6 slaves in OP, dc drift 41 ns
+Dec 05 09:30:00.400   nlens_probe.28683      default       1    7      SLOG2_INFO     NLENS_SYNC seq=2

@@ -1,0 +1,11 @@
+Dec 04 10:12:33.254   canbus-mgr.8197        default*      1    0      SLOG2_INFO     flexcan0: 500 kbit/s, channel created (fixed priority)
+Dec 04 10:12:33.256   brake_ctrl.12294       default*      3    21     SLOG2_WARNING  abs_monitor: vehicle_state lock wait 2.8 ms
+Dec 04 10:12:33.260   nlens_probe.36879      default*      1    7      SLOG2_INFO     NLENS_SYNC seq=1
+Dec 04 10:12:33.356   brake_ctrl.12294       default       3    21     SLOG2_WARNING  abs_monitor: vehicle_state lock wait 2.8 ms
+Dec 04 10:12:33.370   diag_logger.24585      default*      1    3      SLOG2_INFO     flushing 2.1 MiB diagnostic archive (zlib level 9)
+Dec 04 10:12:33.375   diag_logger.24585      default       1    3      SLOG2_INFO     archive flush complete in 5.2 ms
+Dec 04 10:12:33.375   canbus-mgr.8197        default       1    5      SLOG2_WARNING  chid 1: tx request from pid 12294 waited 4.2 ms for service
+Dec 04 10:12:33.375   brake_ctrl.12294       default       2    11     SLOG2_ERROR    brake_loop overrun: 4.5 ms (budget 1.5 ms), CAN reply late
+Dec 04 10:12:33.400   nlens_probe.36879      default       1    7      SLOG2_INFO     NLENS_SYNC seq=2
+Dec 04 10:12:33.456   brake_ctrl.12294       default       3    21     SLOG2_WARNING  abs_monitor: vehicle_state lock wait 2.8 ms
+Dec 04 10:12:33.490   nlens_probe.36879      default       1    7      SLOG2_INFO     NLENS_SYNC seq=3

@@ -1,0 +1,17 @@
+     pid tid name                         prio STATE       Blocked                     
+       1   1 proc/boot/procnto-smp-instr    0f RUNNING
+       1   2 proc/boot/procnto-smp-instr    0f READY
+       1   3 proc/boot/procnto-smp-instr    0f RUNNING
+       1   4 proc/boot/procnto-smp-instr    0f READY
+    4099   1 proc/boot/slogger2            10f RECEIVE     1
+    8197   1 usr/sbin/canbus-mgr           10f READY
+    8197   2 usr/sbin/canbus-mgr           21f READY
+   12294   1 usr/bin/brake_ctrl            10f RECEIVE     1
+   12294   2 usr/bin/brake_ctrl            50f REPLY       8197
+   12294   3 usr/bin/brake_ctrl            45f NANOSLEEP
+   16391   1 usr/bin/odometry_log           8f RUNNING
+   20488   1 usr/bin/hmi_render            25f NANOSLEEP
+   24585   1 usr/bin/diag_logger           30f RUNNING
+   28682   1 usr/bin/sensor_fusion         40f READY
+   28682   2 usr/bin/sensor_fusion         45f INTR
+   36879   1 usr/bin/nlens_probe           10f NANOSLEEP

@@ -1,0 +1,76 @@
+###############################################################################
+## 6-DOF robot controller - image 1.8.2 (QNX SDP 8.0, x86_64 industrial PC)
+###############################################################################
+[image=0x110000]
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250..115200 -v
+    PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr -v
+}
+
+[+script] startup-script = {
+    procmgr_symlink ../../proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+
+    slogger2
+    pipe
+    random
+
+    devc-ser8250 -e -b115200 -u1 0x3f8,4
+    reopen /dev/ser1
+    display_msg "Robot controller 1.8.2"
+
+    PCI_HW_MODULE=/lib/dll/pci/pci_hw-Intel_x86.so
+    pci-server -c
+    waitfor /dev/pci
+
+    io-sock -m pci -d igc
+    waitfor /dev/socket 10
+    if_up -p igc0
+    dhcpcd -bqq
+
+    ecat_master -i igc1 -c 1000 &
+    waitfor /dev/ecat0 5
+    motion_ctrl -e /dev/ecat0 -r 1000 &
+    traj_planner &
+    vision_node &
+    nlens_probe -s 5 &
+
+    [+session] ksh &
+}
+
+[uid=0 gid=0]
+[type=link] /bin/sh=/bin/ksh
+[type=link] /tmp=/dev/shmem
+
+ldqnx-64.so.2=ldqnx-64.so.2
+/lib/libc.so=libc.so
+/lib/libgcc_s.so=libgcc_s.so
+/lib/libm.so=libm.so
+/lib/libslog2.so=libslog2.so
+/lib/libsocket.so=libsocket.so
+/lib/libpci.so=libpci.so
+/lib/dll/pci/pci_hw-Intel_x86.so=pci/pci_hw-Intel_x86.so
+
+/sbin/slogger2=slogger2
+/sbin/pipe=pipe
+/sbin/random=random
+/sbin/devc-ser8250=devc-ser8250
+/sbin/pci-server=pci-server
+/sbin/io-sock=io-sock
+/lib/dll/devs-igc.so=devs-igc.so
+/lib/dll/mods-pci.so=mods-pci.so
+/sbin/dhcpcd=dhcpcd
+/sbin/ifconfig=ifconfig
+/usr/sbin/if_up=if_up
+/etc/protocols=${QNX_TARGET}/etc/protocols
+/etc/services=${QNX_TARGET}/etc/services
+/etc/hosts=${QNX_TARGET}/etc/hosts
+
+/usr/bin/ecat_master=ecat_master
+/usr/bin/motion_ctrl=motion_ctrl
+/usr/bin/traj_planner=traj_planner
+/usr/bin/vision_node=vision_node
+/usr/bin/nlens_probe=nlens_probe
+/usr/sbin/tracelogger=tracelogger
+/bin/ksh=ksh
+/bin/pidin=pidin
+/bin/slog2info=slog2info

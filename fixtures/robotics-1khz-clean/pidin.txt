@@ -1,0 +1,13 @@
+     pid tid name                         prio STATE       Blocked                     
+       1   1 proc/boot/procnto-smp-instr    0f RUNNING
+       1   2 proc/boot/procnto-smp-instr    0f READY
+       1   3 proc/boot/procnto-smp-instr    0f RUNNING
+       1   4 proc/boot/procnto-smp-instr    0f RUNNING
+    4099   1 proc/boot/slogger2            10f RECEIVE     1
+    8198   1 proc/boot/io-sock             21f RECEIVE     1
+   12295   1 usr/bin/ecat_master           55f RECEIVE     1
+   12295   2 usr/bin/ecat_master           56f INTR
+   16392   2 usr/bin/motion_ctrl           60f NANOSLEEP
+   20489   1 usr/bin/traj_planner          30f NANOSLEEP
+   24586   1 usr/bin/vision_node           20f RUNNING
+   28683   1 usr/bin/nlens_probe           10f NANOSLEEP

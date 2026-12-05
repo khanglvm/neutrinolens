@@ -1,0 +1,82 @@
+{
+  "id": "infusion-pump-isr",
+  "title": "Medical infusion pump",
+  "summary": "A noisy UART line floods vector 59. The uart2 interrupt service thread (priority 50) starves dose_loop (priority 40), slog2 buffers overflow, and a later alarm_mgr update closes a REPLY/MUTEX deadlock cycle.",
+  "files": {
+    "trace": "trace.kev",
+    "build": "image.build",
+    "pidin": "pidin.txt",
+    "slog2": "slog2.txt"
+  },
+  "target": {
+    "sysname": "QNX",
+    "release": "8.0.0",
+    "machine": "aarch64le",
+    "nodename": "pump-ctl-07",
+    "cpus": 4,
+    "cyclesPerSec": 8000000,
+    "date": "Fri Dec  4 14:02:07 2026",
+    "attributes": {
+      "NLENS_SCENARIO": "infusion-pump-isr",
+      "NLENS_PROBE": "1.0.0"
+    },
+    "traceFormat": "1.01"
+  },
+  "bytes": 150620,
+  "events": 5981,
+  "durationUs": 199996.25,
+  "expected": {
+    "inversions": [],
+    "worstDispatchUs": 455.25,
+    "loops": [
+      {
+        "id": 2,
+        "owner": "pump_ctrl/2 dose_loop",
+        "misses": 21,
+        "worstExecUs": 1556.75,
+        "p99PeriodJitterUs": 1311
+      }
+    ],
+    "storms": [
+      {
+        "vector": 59,
+        "t0": 62000,
+        "t1": 90000,
+        "peakPerMs": 32
+      },
+      {
+        "vector": 59,
+        "t0": 141000,
+        "t1": 151000,
+        "peakPerMs": 31
+      }
+    ],
+    "buildfile": {
+      "arch": "aarch64le",
+      "kernel": "procnto-smp-instr",
+      "startup": "startup-pump-imx8mm",
+      "files": 15,
+      "scriptCommands": 10,
+      "errors": 3,
+      "warnings": 2,
+      "infos": 1,
+      "networking": "none",
+      "rules": [
+        "NL-B011",
+        "NL-B005",
+        "NL-B010",
+        "NL-B008",
+        "NL-B016",
+        "NL-B015"
+      ]
+    },
+    "snapshot": {
+      "deadlocks": 2,
+      "suspects": 0,
+      "rules": [
+        "NL-S001",
+        "NL-S003"
+      ]
+    }
+  }
+}

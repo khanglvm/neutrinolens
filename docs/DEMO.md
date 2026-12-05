@@ -1,0 +1,7 @@
+# NeutrinoLens Demo Walkthrough (2.5 Minutes)
+
+1. **0:00–0:25 — Problem & Live Studio Overview**: Open `https://khanglvm.github.io/neutrinolens/web/` with `Autonomous Braking ECU` loaded. Highlight the `0/100 FAILING` health score, `NLENS_SYNC` clock alignment (`0.002 ms` spread), and unified findings spanning `.kev` trace, `.build`, `pidin`, and `slog2`.
+2. **0:25–1:05 — Binary `.kev` Microsecond Timeline**: Switch to **Kernel Trace Timeline**, zoom to `6x`, hover over the crimson priority-inversion band showing `brake_loop` (prio 50) stalled `4198.84 µs` behind `canbus-mgr` (prio 21) while `diag_logger` (prio 30) holds CPU, and show the `_NTO_CHF_FIXED_PRIORITY` -> `ChannelCreate(0)` fix.
+3. **1:05–1:40 — Live QNX 8.0 `.build` Auditor**: Switch to **QNX 8.0 Buildfile Auditor**, point out `io-pkt-v6-hc` (`NL-B001`) and `procnto-smp` with `tracelogger` (`NL-B004`), edit `procnto-smp` -> `procnto-smp-instr` live, and watch the finding clear immediately.
+4. **1:40–2:05 — `pidin` Deadlock & Healthy Baseline**: Switch to `Medical Infusion Pump` -> **pidin & slog2 Correlator** to show the detected wait-for deadlock cycle (`NL-S001`), then switch to `6-DOF Robotics Controller` showing a `100/100 PASSING` QNX 8.0 `io-sock` baseline.
+5. **2:05–2:30 — CLI, MCP Server & QNX Target Probe**: Show `node cli/neutrinolens.mjs doctor fixtures/ecu-braking-inversion`, `qnx-probe/nlens_probe.c` (`TraceEvent` + `slog2f`), and `node --test test/*.test.mjs` (`36/36 passing`).

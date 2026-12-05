@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeutrinoLens — QNX 8.0 Kernel Trace, Buildfile & Snapshot Studio</title>
+  <meta name="description" content="Zero-setup QNX 8.0 host diagnostic studio: binary .kev kernel trace priority-inversion profiler, mkifs .build auditor, and pidin/slog2 correlator running 100% client-side." />
+  <style>
+    :root {
+      --bg: #0b0e12;
+      --panel: #12171e;
+      --panel-2: #181f28;
+      --border: #252f3d;
+      --text: #e8eef6;
+      --muted: #8b9bb0;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --crit: #ef4444;
+      --crit-soft: rgba(239, 68, 68, 0.16);
+      --err: #f97316;
+      --warn: #eab308;
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --radius: 8px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 18, 0.94);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select, button, input[type="range"] {
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .ctrl-select, .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ctrl-select:hover, .btn:hover { border-color: #46576e; }
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #061018;
+      font-weight: 600;
+    }
+    .btn-accent:hover { background: #56c9fa; }
+
+    .hero-strip {
+      padding: 18px 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-strip h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .target-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+    .score-num {
+      font-family: var(--mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-ok { color: var(--ok); }
+    .score-warn { color: var(--warn); }
+    .score-crit { color: var(--crit); }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 12px 0 0;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .pill-cnt {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .tab-btn.active .pill-cnt { background: var(--accent-soft); color: var(--accent); }
+
+    .pane { display: none; padding: 18px 0 40px; }
+    .pane.active { display: block; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .finding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .finding {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .finding.sev-critical { border-left-color: var(--crit); }
+    .finding.sev-error { border-left-color: var(--err); }
+    .finding.sev-warning { border-left-color: var(--warn); }
+    .finding.sev-info { border-left-color: var(--accent); }
+    .f-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .tag-critical { background: var(--crit-soft); color: var(--crit); }
+    .tag-error { background: rgba(249, 115, 22, 0.16); color: var(--err); }
+    .tag-warning { background: rgba(234, 179, 8, 0.16); color: var(--warn); }
+    .tag-info { background: var(--accent-soft); color: var(--accent); }
+    .tag-src { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+    .f-detail {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    pre.code-fix {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      background: #080b0e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #c8f5d7;
+      overflow-x: auto;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .canvas-scroll {
+      background: #090c10;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      position: relative;
+    }
+    canvas#gantt {
+      display: block;
+      cursor: crosshair;
+    }
+    .inspector-bar {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      min-height: 42px;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .split-2 { grid-template-columns: 1fr; }
+    }
+    textarea#build-editor {
+      width: 100%;
+      min-height: 440px;
+      background: #080b0e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .dropzone {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 36px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+        NeutrinoLens <span style="color:var(--muted);font-weight:400;font-family:var(--mono);font-size:12px;">QNX 8.0 Studio</span>
+      </div>
+      <div class="controls">
+        <label for="scenario-select" style="color:var(--muted);font-size:12px;">Scenario:</label>
+        <select id="scenario-select" class="ctrl-select">
+          <option value="ecu-braking-inversion">Autonomous Braking ECU (Priority Inversion + io-pkt)</option>
+          <option value="infusion-pump-isr">Medical Infusion Pump (UART ISR Storm + Deadlock)</option>
+          <option value="robotics-1khz-clean">6-DOF Robotics Controller (Healthy QNX 8.0 Baseline)</option>
+        </select>
+        <label class="btn" style="margin:0;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Load Files
+          <input id="file-picker" type="file" multiple accept=".kev,.build,.txt" style="display:none;" />
+        </label>
+        <a class="btn" href="https://github.com/khanglvm/neutrinolens" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero-strip">
+      <div>
+        <h1 id="scenario-title">Loading QNX 8.0 diagnostic bundle...</h1>
+        <div class="target-meta" id="target-meta">Decoding binary .kev + .build + pidin + slog2info in-browser</div>
+      </div>
+      <div class="score-pill">
+        <div>
+          <div class="kpi-label">Health Score</div>
+          <div id="verdict-label" style="font-family:var(--mono);font-size:12px;color:var(--muted);">--</div>
+        </div>
+        <div id="score-num" class="score-num">--</div>
+      </div>
+    </div>
+
+    <div class="dropzone" id="dropzone">
+      <span>Drop your own QNX 8.0 <code>.kev</code>, <code>.build</code>, <code>pidin.txt</code>, or <code>slog2.txt</code> files here to analyze locally (zero server upload).</span>
+      <span style="font-family:var(--mono);">CLI &amp; MCP: <code>node cli/neutrinolens.mjs doctor &lt;dir&gt;</code></span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="overview" role="tab">Overview &amp; Findings <span class="pill-cnt" id="cnt-findings">0</span></button>
+      <button class="tab-btn" data-tab="timeline" role="tab">Kernel Trace Timeline <span class="pill-cnt" id="cnt-events">0</span></button>
+      <button class="tab-btn" data-tab="buildfile" role="tab">QNX 8.0 Buildfile Auditor <span class="pill-cnt" id="cnt-build">0</span></button>
+      <button class="tab-btn" data-tab="snapshot" role="tab">pidin &amp; slog2 Correlator <span class="pill-cnt" id="cnt-snap">0</span></button>
+    </div>
+
+    <section id="pane-overview" class="pane active">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <h2 style="font-size:1rem;margin:0 0 10px;">Prioritized Findings &amp; QNX 8.0 Fixes</h2>
+      <div class="finding-list" id="finding-list"></div>
+    </section>
+
+    <section id="pane-timeline" class="pane">
+      <div class="canvas-toolbar">
+        <div class="legend">
+          <span><i class="swatch" style="background:#38bdf8;"></i>High-prio RT</span>
+          <span><i class="swatch" style="background:#a78bfa;"></i>Resource Mgr / Server</span>
+          <span><i class="swatch" style="background:#f59e0b;"></i>Medium-prio Background</span>
+          <span><i class="swatch" style="background:#ef4444;"></i>Priority Inversion Span</span>
+          <span><i class="swatch" style="background:#f43f5e;"></i>ISR Spike</span>
+        </div>
+        <div class="controls">
+          <label for="zoom-range" style="font-family:var(--mono);font-size:12px;color:var(--muted);">Zoom:</label>
+          <input id="zoom-range" type="range" min="1" max="16" step="1" value="3" />
+          <span id="zoom-val" style="font-family:var(--mono);font-size:12px;width:32px;">3x</span>
+        </div>
+      </div>
+      <div class="canvas-scroll">
+        <canvas id="gantt" width="1400" height="240"></canvas>
+      </div>
+      <div class="inspector-bar" id="gantt-inspector">Click or hover over any CPU lane or crimson priority-inversion band to inspect exact microsecond timestamps and QNX thread states.</div>
+
+      <div class="split-2" style="margin-top:16px;">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;">Wake-to-Run Dispatch Latency (µs)</h3>
+          <div class="table-wrap"><table id="dispatch-table"></table></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;">Per-CPU Utilization &amp; IPC Round-Trips</h3>
+          <div id="cpu-bars" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+          <div class="table-wrap"><table id="ipc-table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-buildfile" class="pane">
+      <div class="split-2">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.95rem;">Live QNX 8.0 <code>mkifs</code> Buildfile Editor</strong>
+            <span id="build-meta" style="font-family:var(--mono);font-size:12px;color:var(--muted);"></span>
+          </div>
+          <textarea id="build-editor" spellcheck="false" aria-label="QNX mkifs buildfile editor"></textarea>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:0.95rem;">Live Audit Findings &amp; Boot Order</strong>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">Updates on every edit</span>
+          </div>
+          <div class="finding-list" id="build-findings"></div>
+          <div class="card" style="margin-top:12px;">
+            <h3 style="margin:0 0 8px;font-size:0.9rem;">Boot Script Dependency Sequence</h3>
+            <div id="boot-graph" style="font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pane-snapshot" class="pane">
+      <div class="split-2">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;"><code>pidin</code> Threads &amp; Wait States</h3>
+          <div id="deadlock-banner" style="margin-bottom:10px;"></div>
+          <div class="table-wrap"><table id="pidin-table"></table></div>
+        </div>
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:0.95rem;"><code>slog2info</code> Timeline (Clock-Aligned)</h3>
+          <div class="table-wrap"><table id="slog2-table"></table></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>NeutrinoLens — Built for QNX Global Hackathon 2026 (Host Tooling &amp; QNX 8.0 Diagnostics)</div>
+    <div>Runs 100% locally in-browser using the exact same zero-dependency ES module core as the CLI and MCP server.</div>
+  </footer>
+
+  <script type="module">
+    import { runDoctor, auditBuildfile } from '../core/index.mjs';
+
+    const state = {
+      scenario: 'ecu-braking-inversion',
+      bundle: { name: '', kev: null, build: '', pidin: '', slog2: '' },
+      report: null,
+      zoom: 3,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function colorForThread(th) {
+      if (!th) return '#64748b';
+      if (th.idle) return '#1e293b';
+      const p = th.prio ?? 10;
+      if (p >= 45) return '#38bdf8';
+      if (p >= 25) return '#f59e0b';
+      return '#a78bfa';
+    }
+
+    async function loadScenario(id) {
+      state.scenario = id;
+      $('scenario-title').textContent = `Loading ${id}...`;
+      const base = `../fixtures/${id}`;
+      const [metaRes, kevRes, buildRes, pidinRes, slogRes] = await Promise.all([
+        fetch(`${base}/scenario.json`),
+        fetch(`${base}/trace.kev`),
+        fetch(`${base}/image.build`),
+        fetch(`${base}/pidin.txt`),
+        fetch(`${base}/slog2.txt`),
+      ]);
+      const meta = metaRes.ok ? await metaRes.json() : { title: id };
+      state.bundle = {
+        name: meta.title || id,
+        kev: new Uint8Array(await kevRes.arrayBuffer()),
+        build: await buildRes.text(),
+        pidin: await pidinRes.text(),
+        slog2: await slogRes.text(),
+      };
+      recompute();
+    }
+
+    function recompute() {
+      const report = runDoctor({ ...state.bundle, timeline: true });
+      state.report = report;
+      renderAll();
+    }
+
+    function renderAll() {
+      const r = state.report;
+      $('scenario-title').textContent = r.name || state.scenario;
+      const t = r.trace?.target;
+      const syncTxt = r.clock ? ` · slog2 synced (${r.clock.markers} NLENS_SYNC markers, spread ${r.clock.spreadMs} ms)` : '';
+      $('target-meta').textContent = t
+        ? `${t.sysname} ${t.release} (${t.machine}) · ${t.cpus} CPUs · ${(t.cyclesPerSec / 1e6).toFixed(0)} MHz ClockCycles() · ${r.trace.eventCount.toLocaleString()} events over ${(r.trace.durationUs / 1000).toFixed(1)} ms${syncTxt}`
+        : 'Partial bundle loaded';
+
+      const sEl = $('score-num');
+      sEl.textContent = `${r.score}/100`;
+      sEl.className = 'score-num ' + (r.score >= 85 ? 'score-ok' : r.score >= 50 ? 'score-warn' : 'score-crit');
+      $('verdict-label').textContent = r.verdict;
+
+      $('cnt-findings').textContent = r.findings.length;
+      $('cnt-events').textContent = r.trace ? r.trace.eventCount : 0;
+      $('cnt-build').textContent = r.buildfile ? r.buildfile.findings.length : 0;
+      $('cnt-snap').textContent = r.snapshot ? r.snapshot.findings.length : 0;
+
+      renderOverview(r);
+      renderTimeline(r);
+      renderBuildfile(r);
+      renderSnapshot(r);
+    }
+
+    function renderOverview(r) {
+      const invs = r.trace?.inversions ?? [];
+      const worstInv = invs.length ? `${invs[0].inversionUs} µs` : '0 µs';
+      const disp = r.trace?.dispatch?.overall;
+      const storms = r.trace?.interrupts?.storms?.length ?? 0;
+      const deadlocks = r.snapshot?.deadlocks?.length ?? 0;
+
+      $('kpi-grid').innerHTML = `
+        <div class="card"><div class="kpi-label">Priority Inversions</div><div class="kpi-val" style="color:${invs.length ? 'var(--crit)' : 'var(--ok)'}">${invs.length}</div><div class="kpi-sub">Worst window: ${worstInv}</div></div>
+        <div class="card"><div class="kpi-label">Wake Dispatch p99</div><div class="kpi-val">${disp ? disp.p99 + ' µs' : '--'}</div><div class="kpi-sub">Max: ${disp ? disp.max + ' µs' : '--'}</div></div>
+        <div class="card"><div class="kpi-label">ISR Storms / Deadlocks</div><div class="kpi-val" style="color:${storms + deadlocks ? 'var(--err)' : 'var(--ok)'}">${storms} / ${deadlocks}</div><div class="kpi-sub">Kernel trace + pidin cycle check</div></div>
+        <div class="card"><div class="kpi-label">QNX 8.0 Buildfile Audit</div><div class="kpi-val" style="color:${(r.buildfile?.findings?.length ?? 0) ? 'var(--warn)' : 'var(--ok)'}">${r.buildfile?.findings?.length ?? 0} issues</div><div class="kpi-sub">Kernel: ${esc(r.buildfile?.summary?.kernel || '--')} · Net: ${esc(r.buildfile?.summary?.networking || '--')}</div></div>
+      `;
+
+      const list = $('finding-list');
+      if (!r.findings.length) {
+        list.innerHTML = '<div class="finding sev-info"><div class="f-head"><span class="tag tag-info">PASS</span> Zero QNX 8.0 diagnostic findings across trace, buildfile, and snapshots.</div></div>';
+        return;
+      }
+
+      const invMap = new Map((r.trace?.inversions ?? []).map((x) => [x.id, x]));
+      const buildMap = new Map((r.buildfile?.findings ?? []).map((x) => [`${x.rule}:${x.line}`, x]));
+
+      list.innerHTML = r.findings.map((f) => {
+        const inv = f.ref ? invMap.get(f.ref) : null;
+        const bf = f.source === 'buildfile' ? buildMap.get(`${f.rule}:${f.line}`) : null;
+        const detail = inv ? inv.fix.detail : (bf ? `${bf.message} Fix: ${bf.fix}` : (f.detail || ''));
+        const code = inv?.fix?.code ? `<pre class="code-fix">${esc(inv.fix.code)}</pre>` : '';
+        const loc = f.line ? `line ${f.line}` : (f.atUs != null ? `t=${f.atUs} µs` : '');
+        return `
+          <div class="finding sev-${esc(f.severity)}">
+            <div class="f-head">
+              <span class="tag tag-${esc(f.severity)}">${esc(f.severity)}</span>
+              <span class="tag tag-src">${esc(f.rule)}</span>
+              <span class="tag tag-src">${esc(f.source)}${loc ? ' · ' + esc(loc) : ''}</span>
+              <span>${esc(f.title)}</span>
+            </div>
+            ${detail ? `<div class="f-detail">${esc(detail)}</div>` : ''}
+            ${code}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimeline(r) {
+      const tl = r.trace?.timeline;
+      const canvas = $('gantt');
+      const ctx = canvas.getContext('2d');
+      if (!tl) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      const laneH = 44;
+      const padL = 74;
+      const padT = 28;
+      const padB = 26;
+      const width = Math.max(1060, Math.round(1100 * state.zoom));
+      const height = padT + tl.cpuNum * laneH + padB;
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.fillStyle = '#090c10';
+      ctx.fillRect(0, 0, width, height);
+
+      const spanUs = Math.max(1, tl.endUs);
+      const xOf = (us) => padL + (us / spanUs) * (width - padL - 20);
+
+      // Time grid
+      const ticks = Math.min(40, Math.max(8, Math.round(state.zoom * 8)));
+      ctx.strokeStyle = '#19222d';
+      ctx.fillStyle = '#7b8ca3';
+      ctx.font = '11px ui-monospace, monospace';
+      for (let i = 0; i <= ticks; i++) {
+        const us = (spanUs * i) / ticks;
+        const x = xOf(us);
+        ctx.beginPath();
+        ctx.moveTo(x, padT - 6);
+        ctx.lineTo(x, height - padB);
+        ctx.stroke();
+        ctx.fillText(`${(us / 1000).toFixed(1)}ms`, x + 3, 16);
+      }
+
+      // Priority inversion crimson background highlights
+      for (const inv of tl.inversions) {
+        for (const [a, b] of inv.spans) {
+          const x1 = xOf(a);
+          const x2 = Math.max(x1 + 2, xOf(b));
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctx.fillRect(x1, padT, x2 - x1, tl.cpuNum * laneH);
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.75)';
+          ctx.strokeRect(x1, padT, x2 - x1, tl.cpuNum * laneH);
+        }
+      }
+
+      // CPU lanes & thread runs
+      for (let cpu = 0; cpu < tl.cpuNum; cpu++) {
+        const y = padT + cpu * laneH;
+        ctx.fillStyle = '#9db0c7';
+        ctx.font = '600 12px ui-monospace, monospace';
+        ctx.fillText(`CPU ${cpu}`, 12, y + 26);
+        ctx.strokeStyle = '#1e2734';
+        ctx.beginPath();
+        ctx.moveTo(padL, y + laneH);
+        ctx.lineTo(width, y + laneH);
+        ctx.stroke();
+
+        for (const [t0, t1, key] of tl.runs[cpu] || []) {
+          const th = tl.threads[key];
+          if (!th || th.idle) continue;
+          const x1 = xOf(t0);
+          const w = Math.max(1.5, xOf(t1) - x1);
+          ctx.fillStyle = colorForThread(th);
+          ctx.fillRect(x1, y + 8, w, laneH - 16);
+          if (w > 48) {
+            ctx.fillStyle = '#061018';
+            ctx.font = '600 10px ui-monospace, monospace';
+            ctx.fillText(th.label.slice(0, Math.floor(w / 6.5)), x1 + 4, y + 25);
+          }
+        }
+      }
+
+      // ISR ticks along top of each CPU lane
+      ctx.fillStyle = '#f43f5e';
+      for (const [tUs, cpu] of tl.irqs) {
+        if (cpu >= tl.cpuNum) continue;
+        const x = xOf(tUs);
+        const y = padT + cpu * laneH;
+        ctx.fillRect(x, y + 2, 1.5, 6);
+      }
+
+      canvas.onmousemove = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = ev.clientX - rect.left;
+        const y = ev.clientY - rect.top;
+        const cpu = Math.floor((y - padT) / laneH);
+        const tUs = ((x - padL) / (width - padL - 20)) * spanUs;
+        if (cpu < 0 || cpu >= tl.cpuNum || tUs < 0 || tUs > spanUs) return;
+        const hit = (tl.runs[cpu] || []).find(([a, b]) => tUs >= a && tUs <= b);
+        const invHit = tl.inversions.find((inv) => inv.spans.some(([a, b]) => tUs >= a && tUs <= b));
+        const th = hit ? tl.threads[hit[2]] : null;
+        const parts = [`t=${tUs.toFixed(1)} µs`, `CPU ${cpu}`];
+        if (th) parts.push(`${th.label} (prio ${th.prio ?? '?'}, ${th.idle ? 'idle' : 'RUNNING'})`);
+        if (invHit) parts.push(`[PRIORITY INVERSION ${invHit.id}: high=${invHit.high} blocked behind holder=${invHit.holder}]`);
+        $('gantt-inspector').textContent = parts.join('  |  ');
+      };
+
+      // Dispatch latency table
+      const rows = (r.trace.dispatch?.perThread ?? []).slice(0, 10);
+      $('dispatch-table').innerHTML = `
+        <thead><tr><th>Thread</th><th>Prio</th><th>N</th><th>p50</th><th>p95</th><th>p99</th><th>Max</th></tr></thead>
+        <tbody>${rows.map((d) => `
+          <tr>
+            <td>${esc(d.thread.label)}</td>
+            <td>${esc(d.thread.prio ?? '-')}</td>
+            <td>${d.wake.n}</td>
+            <td>${d.wake.p50}</td>
+            <td>${d.wake.p95}</td>
+            <td style="color:${d.wake.p99 > 100 ? 'var(--warn)' : 'inherit'}">${d.wake.p99}</td>
+            <td style="color:${d.wake.max > 100 ? 'var(--crit)' : 'inherit'}">${d.wake.max}</td>
+          </tr>`).join('')}
+        </tbody>
+      `;
+
+      // CPU utilization bars
+      $('cpu-bars').innerHTML = (r.trace.cpus ?? []).map((c) => `
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:3px;">
+            <span>CPU ${c.cpu}</span><span>${c.busyPct}% busy</span>
+          </div>
+          <div style="height:6px;background:#1c2530;border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${Math.min(100, c.busyPct)}%;background:${c.busyPct > 85 ? 'var(--err)' : 'var(--accent)'};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // IPC table
+      const pairs = (r.trace.ipc?.pairs ?? []).slice(0, 8);
+      $('ipc-table').innerHTML = `
+        <thead><tr><th>Client -> Server</th><th>Calls</th><th>p50 µs</th><th>p99 µs</th><th>Max µs</th></tr></thead>
+        <tbody>${pairs.length ? pairs.map((p) => `
+          <tr>
+            <td>${esc(p.client)} -> ${esc(p.server)}</td>
+            <td>${p.roundTrip.n}</td>
+            <td>${p.roundTrip.p50}</td>
+            <td>${p.roundTrip.p99}</td>
+            <td>${p.roundTrip.max}</td>
+          </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">No MsgSend/MsgReply pairs in trace</td></tr>'}
+        </tbody>
+      `;
+    }
+
+    function renderBuildfile(r) {
+      const ed = $('build-editor');
+      if (ed.value !== (state.bundle.build || '')) ed.value = state.bundle.build || '';
+      updateBuildAudit(ed.value);
+    }
+
+    function updateBuildAudit(text) {
+      const bf = auditBuildfile(text);
+      $('cnt-build').textContent = bf.findings.length;
+      $('build-meta').textContent = `${bf.summary.arch || '?'} · ${bf.summary.kernel || '?'} · ${bf.summary.networking || '?'}`;
+      $('build-findings').innerHTML = bf.findings.length
+        ? bf.findings.map((f) => `
+            <div class="finding sev-${esc(f.severity)}">
+              <div class="f-head">
+                <span class="tag tag-${esc(f.severity)}">${esc(f.severity)}</span>
+                <span class="tag tag-src">${esc(f.rule)} · L${f.line}</span>
+                <span>${esc(f.title)}</span>
+              </div>
+              <div class="f-detail">${esc(f.message)}<br><strong>Fix:</strong> ${esc(f.fix)}</div>
+            </div>`).join('')
+        : '<div class="finding sev-info"><div class="f-head"><span class="tag tag-info">CLEAN</span> All QNX 8.0 mkifs audit rules passed.</div></div>';
+
+      const nodes = bf.graph?.nodes ?? [];
+      $('boot-graph').innerHTML = nodes.length
+        ? nodes.map((n, i) => `<div>${String(i + 1).padStart(2, '0')}. <span style="color:var(--text);">${esc(n.label || n.cmd || n.id)}</span> <span style="color:var(--muted);">(L${n.line ?? '?'}${n.waitsFor ? ' waits for ' + esc(n.waitsFor) : ''})</span></div>`).join('')
+        : '<div>No boot script commands parsed.</div>';
+    }
+
+    function renderSnapshot(r) {
+      const sn = r.snapshot;
+      if (!sn) return;
+      const dls = sn.deadlocks ?? [];
+      $('deadlock-banner').innerHTML = dls.length
+        ? dls.map((c) => `<div class="finding sev-critical"><div class="f-head"><span class="tag tag-critical">DEADLOCK CYCLE</span> ${esc(c.cycle.map((n) => n.label || n).join(' -> '))}</div></div>`).join('')
+        : '<div style="font-family:var(--mono);font-size:12px;color:var(--ok);">No wait-for deadlock cycles detected in pidin snapshot.</div>';
+
+      const threads = (sn.pidin?.threads ?? []).slice(0, 40);
+      $('pidin-table').innerHTML = `
+        <thead><tr><th>PID/TID</th><th>Process</th><th>Prio</th><th>State</th><th>Blocked On</th></tr></thead>
+        <tbody>${threads.map((t) => `
+          <tr>
+            <td>${t.pid}/${t.tid}</td>
+            <td>${esc(t.name)}</td>
+            <td>${esc(t.prio ?? '')}${esc(t.policy ?? '')}</td>
+            <td style="color:${/REPLY|MUTEX|SEND/.test(t.state) ? 'var(--warn)' : t.state === 'RUNNING' ? 'var(--ok)' : 'inherit'}">${esc(t.state)}</td>
+            <td>${esc(t.blockedOn || '-')}</td>
+          </tr>`).join('')}
+        </tbody>
+      `;
+
+      const logs = (sn.slog2?.entries ?? []).slice(0, 40);
+      $('slog2-table').innerHTML = `
+        <thead><tr><th>Time</th><th>Sev</th><th>Process</th><th>Message</th></tr></thead>
+        <tbody>${logs.map((e) => `
+          <tr>
+            <td>${esc(e.time || e.timestamp || '')}</td>
+            <td style="color:${e.severity <= 2 ? 'var(--crit)' : e.severity === 3 ? 'var(--warn)' : 'var(--muted)'}">${esc(e.severityName || e.severity)}</td>
+            <td>${esc(e.process || e.buffer || '')}</td>
+            <td style="white-space:normal;">${esc(e.message)}</td>
+          </tr>`).join('')}
+        </tbody>
+      `;
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        $(`pane-${btn.dataset.tab}`).classList.add('active');
+      };
+    });
+
+    $('scenario-select').onchange = (e) => loadScenario(e.target.value);
+    $('zoom-range').oninput = (e) => {
+      state.zoom = Number(e.target.value);
+      $('zoom-val').textContent = `${state.zoom}x`;
+      if (state.report) renderTimeline(state.report);
+    };
+
+    let buildTimer;
+    $('build-editor').addEventListener('input', (e) => {
+      state.bundle.build = e.target.value;
+      clearTimeout(buildTimer);
+      buildTimer = setTimeout(() => {
+        updateBuildAudit(e.target.value);
+        recompute();
+      }, 220);
+    });
+
+    async function ingestFiles(fileList) {
+      for (const f of fileList) {
+        const lower = f.name.toLowerCase();
+        if (lower.endsWith('.kev')) state.bundle.kev = new Uint8Array(await f.arrayBuffer());
+        else if (lower.endsWith('.build')) state.bundle.build = await f.text();
+        else if (lower.includes('pidin')) state.bundle.pidin = await f.text();
+        else if (lower.includes('slog')) state.bundle.slog2 = await f.text();
+      }
+      state.bundle.name = 'Custom Dropped Bundle';
+      recompute();
+    }
+
+    $('file-picker').onchange = (e) => ingestFiles(e.target.files);
+    const dz = $('dropzone');
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drag'); };
+    dz.ondragleave = () => dz.classList.remove('drag');
+    dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('drag'); ingestFiles(e.dataTransfer.files); };
+
+    loadScenario(state.scenario);
+  </script>
+</body>
+</html>

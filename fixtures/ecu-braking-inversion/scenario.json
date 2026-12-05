@@ -1,0 +1,103 @@
+{
+  "id": "ecu-braking-inversion",
+  "title": "Autonomous braking ECU",
+  "summary": "brake_loop (priority 50) waits on canbus-mgr, whose channel uses _NTO_CHF_FIXED_PRIORITY, while diag_logger (priority 30) flushes an archive on the same core. The 2 ms braking loop misses its deadline. A second inversion hits abs_monitor on a PTHREAD_PRIO_NONE mutex.",
+  "files": {
+    "trace": "trace.kev",
+    "build": "image.build",
+    "pidin": "pidin.txt",
+    "slog2": "slog2.txt"
+  },
+  "target": {
+    "sysname": "QNX",
+    "release": "8.0.0",
+    "machine": "aarch64le",
+    "nodename": "brake-ecu-a",
+    "cpus": 4,
+    "cyclesPerSec": 25000000,
+    "date": "Fri Dec  4 10:12:33 2026",
+    "attributes": {
+      "NLENS_SCENARIO": "ecu-braking-inversion",
+      "NLENS_PROBE": "1.0.0"
+    },
+    "traceFormat": "1.01"
+  },
+  "bytes": 267141,
+  "events": 9369,
+  "durationUs": 249873.04,
+  "expected": {
+    "inversions": [
+      {
+        "id": "PI-001",
+        "state": "SEND/REPLY",
+        "high": "brake_ctrl/2 brake_loop",
+        "holder": "canbus-mgr/1 can_io",
+        "inversionUs": 4198.84
+      },
+      {
+        "id": "PI-002",
+        "state": "MUTEX",
+        "high": "brake_ctrl/3 abs_monitor",
+        "holder": "odometry_log/1 odometry",
+        "inversionUs": 2344.96
+      },
+      {
+        "id": "PI-003",
+        "state": "MUTEX",
+        "high": "brake_ctrl/3 abs_monitor",
+        "holder": "odometry_log/1 odometry",
+        "inversionUs": 2341.96
+      },
+      {
+        "id": "PI-004",
+        "state": "MUTEX",
+        "high": "brake_ctrl/3 abs_monitor",
+        "holder": "odometry_log/1 odometry",
+        "inversionUs": 2328.96
+      }
+    ],
+    "worstDispatchUs": 4198.96,
+    "loops": [
+      {
+        "id": 1,
+        "owner": "brake_ctrl/2 brake_loop",
+        "misses": 1,
+        "worstExecUs": 4502.92,
+        "p99PeriodJitterUs": 31
+      }
+    ],
+    "storms": [],
+    "buildfile": {
+      "arch": "aarch64le",
+      "kernel": "procnto-smp",
+      "startup": "startup-brake-ecu",
+      "files": 29,
+      "scriptCommands": 19,
+      "errors": 8,
+      "warnings": 7,
+      "infos": 0,
+      "networking": "io-pkt",
+      "rules": [
+        "NL-B003",
+        "NL-B005",
+        "NL-B001",
+        "NL-B004",
+        "NL-B012",
+        "NL-B002",
+        "NL-B008",
+        "NL-B016",
+        "NL-B006",
+        "NL-B010",
+        "NL-B009",
+        "NL-B007"
+      ]
+    },
+    "snapshot": {
+      "deadlocks": 0,
+      "suspects": 1,
+      "rules": [
+        "NL-S002"
+      ]
+    }
+  }
+}

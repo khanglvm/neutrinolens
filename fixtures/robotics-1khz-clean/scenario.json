@@ -1,0 +1,59 @@
+{
+  "id": "robotics-1khz-clean",
+  "title": "6-DOF robot controller",
+  "summary": "Healthy baseline: servo_1khz (priority 60) talks to ecat_master over a channel that inherits client priority. io-sock networking, procnto-smp-instr, and a clean buildfile. The trace crosses a 32-bit ClockCycles() rollover.",
+  "files": {
+    "trace": "trace.kev",
+    "build": "image.build",
+    "pidin": "pidin.txt",
+    "slog2": "slog2.txt"
+  },
+  "target": {
+    "sysname": "QNX",
+    "release": "8.0.0",
+    "machine": "x86_64",
+    "nodename": "robot-ipc-02",
+    "cpus": 4,
+    "cyclesPerSec": 2400000000,
+    "date": "Sat Dec  5 09:30:00 2026",
+    "attributes": {
+      "NLENS_SCENARIO": "robotics-1khz-clean",
+      "NLENS_PROBE": "1.0.0"
+    },
+    "traceFormat": "1.01"
+  },
+  "bytes": 235569,
+  "events": 8384,
+  "durationUs": 299972,
+  "expected": {
+    "inversions": [],
+    "worstDispatchUs": 22,
+    "loops": [
+      {
+        "id": 3,
+        "owner": "motion_ctrl/2 servo_1khz",
+        "misses": 0,
+        "worstExecUs": 226,
+        "p99PeriodJitterUs": 17
+      }
+    ],
+    "storms": [],
+    "buildfile": {
+      "arch": "x86_64",
+      "kernel": "procnto-smp-instr",
+      "startup": "startup-x86",
+      "files": 33,
+      "scriptCommands": 20,
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0,
+      "networking": "io-sock",
+      "rules": []
+    },
+    "snapshot": {
+      "deadlocks": 0,
+      "suspects": 0,
+      "rules": []
+    }
+  }
+}

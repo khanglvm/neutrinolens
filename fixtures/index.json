@@ -1,0 +1,20 @@
+[
+  {
+    "id": "ecu-braking-inversion",
+    "title": "Autonomous braking ECU",
+    "summary": "brake_loop (priority 50) waits on canbus-mgr, whose channel uses _NTO_CHF_FIXED_PRIORITY, while diag_logger (priority 30) flushes an archive on the same core. The 2 ms braking loop misses its deadline. A second inversion hits abs_monitor on a PTHREAD_PRIO_NONE mutex.",
+    "path": "fixtures/ecu-braking-inversion/"
+  },
+  {
+    "id": "infusion-pump-isr",
+    "title": "Medical infusion pump",
+    "summary": "A noisy UART line floods vector 59. The uart2 interrupt service thread (priority 50) starves dose_loop (priority 40), slog2 buffers overflow, and a later alarm_mgr update closes a REPLY/MUTEX deadlock cycle.",
+    "path": "fixtures/infusion-pump-isr/"
+  },
+  {
+    "id": "robotics-1khz-clean",
+    "title": "6-DOF robot controller",
+    "summary": "Healthy baseline: servo_1khz (priority 60) talks to ecat_master over a channel that inherits client priority. io-sock networking, procnto-smp-instr, and a clean buildfile. The trace crosses a 32-bit ClockCycles() rollover.",
+    "path": "fixtures/robotics-1khz-clean/"
+  }
+]

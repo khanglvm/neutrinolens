@@ -1,0 +1,57 @@
+# Reference clean QNX 8.0 Raspberry Pi 4 (aarch64le) IFS buildfile for NeutrinoLens
+# Passes every QNX 8.0 NeutrinoLens audit rule (io-sock, procnto-smp-instr, bounded tracelogger).
+
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-bcm2711-rpi4 -v -D pl011
+    PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr -v
+}
+
+[+script] .script = {
+    procmgr_symlink ../../proc/boot/libc.so.6 /usr/lib/ldqnx-64.so.2
+
+    display_msg "Booting QNX 8.0 NeutrinoLens Reference Image (aarch64le)"
+
+    slogger2 -s 2048k
+    waitfor /dev/slog2 5
+
+    devc-serpl011 -e -F -b115200 0xfe215040^2,125
+    waitfor /dev/ser1 5
+    reopen /dev/ser1
+
+    io-sock -m phy -m pci -d genet
+    waitfor /dev/socket 5
+
+    display_msg "Starting bounded kernel trace capture and probe"
+    tracelogger -w -s 5 -S 16M -f /dev/shmem/boot.kev &
+    nlens_probe 200 1000 400 &
+
+    [+session] ksh &
+}
+
+[type=link] /bin/sh=/proc/boot/ksh
+[type=link] /dev/console=/dev/ser1
+[type=link] /tmp=/dev/shmem
+
+[search=${QNX_TARGET}/aarch64le/lib:${QNX_TARGET}/aarch64le/usr/lib:${QNX_TARGET}/aarch64le/lib/dll]
+libc.so.6
+ldqnx-64.so.2=ldqnx-64.so.2
+libslog2.so.1
+libsocket.so.4
+libm.so.3
+devs-genet.so
+mods-phy.so
+
+[search=${QNX_TARGET}/aarch64le/bin:${QNX_TARGET}/aarch64le/usr/bin:${QNX_TARGET}/aarch64le/sbin:${QNX_TARGET}/aarch64le/usr/sbin]
+[perms=0755]
+ksh
+slogger2
+slog2info
+pidin
+devc-serpl011
+io-sock
+tracelogger
+/usr/bin/nlens_probe=nlens_probe_aarch64le
+
+[perms=0644]
+/etc/protocols=${QNX_TARGET}/etc/protocols
+/etc/services=${QNX_TARGET}/etc/services

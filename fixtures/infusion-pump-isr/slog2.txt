@@ -1,0 +1,25 @@
+Dec 04 14:02:07.411   pump_ctrl.12293        default*      2    1      SLOG2_INFO     dose loop armed: 1 kHz, budget 600 us, basal 4.0 mL/h
+Dec 04 14:02:07.415   nlens_probe.20487      default*      1    7      SLOG2_INFO     NLENS_SYNC seq=1
+Dec 04 14:02:07.471   devc-sermx1.8196       default*      2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.472   pump_ctrl.12293        default       2    9      SLOG2_ERROR    dose loop overrun: cycle exceeded 600 us budget
+Dec 04 14:02:07.474   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.479   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.481   pump_ctrl.12293        default       2    9      SLOG2_ERROR    dose loop overrun: cycle exceeded 600 us budget
+Dec 04 14:02:07.484   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.488   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.493   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.494   pump_ctrl.12293        default       2    9      SLOG2_ERROR    dose loop overrun: cycle exceeded 600 us budget
+Dec 04 14:02:07.498   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.502   slogger2.4099          default*      1    0      SLOG2_WARNING  buffer set devc-sermx1: 37 log lines dropped (buffer full)
+Dec 04 14:02:07.510   nlens_probe.20487      default       1    7      SLOG2_INFO     NLENS_SYNC seq=2
+Dec 04 14:02:07.551   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.555   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.556   pump_ctrl.12293        default       2    9      SLOG2_ERROR    dose loop overrun: cycle exceeded 600 us budget
+Dec 04 14:02:07.560   devc-sermx1.8196       default       2    2      SLOG2_WARNING  uart2: rx fifo overrun, 64 bytes dropped
+Dec 04 14:02:07.590   nlens_probe.20487      default       1    7      SLOG2_INFO     NLENS_SYNC seq=3
+Dec 04 14:02:07.595   alarm_mgr.16390        default*      1    4      SLOG2_INFO     firmware 2.4.1 active: syncing alarm state with pump_ctrl
+Dec 04 14:02:07.600   pump_ctrl.12293        default       2    12     SLOG2_ERROR    telemetry heartbeat missed (alarm_mgr not replying)
+Dec 04 14:02:07.602   pump_ctrl.12293        default       2    12     SLOG2_ERROR    telemetry heartbeat missed (alarm_mgr not replying)
+Dec 04 14:02:07.604   pump_ctrl.12293        default       2    12     SLOG2_ERROR    telemetry heartbeat missed (alarm_mgr not replying)
+Dec 04 14:02:07.606   pump_ctrl.12293        default       2    12     SLOG2_ERROR    telemetry heartbeat missed (alarm_mgr not replying)
+Dec 04 14:02:07.608   pump_ctrl.12293        default       2    12     SLOG2_ERROR    telemetry heartbeat missed (alarm_mgr not replying)
