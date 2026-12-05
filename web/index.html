@@ -757,16 +757,19 @@
       `;
 
       // CPU utilization bars
-      $('cpu-bars').innerHTML = (r.trace.cpus ?? []).map((c) => `
+      $('cpu-bars').innerHTML = (r.trace.cpus ?? []).map((c) => {
+        const pct = Number(c.utilization ?? c.busyPct ?? 0);
+        return `
         <div>
           <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;margin-bottom:3px;">
-            <span>CPU ${c.cpu}</span><span>${c.busyPct}% busy</span>
+            <span>CPU ${c.cpu}</span><span>${pct.toFixed(1)}% busy</span>
           </div>
           <div style="height:6px;background:#1c2530;border-radius:3px;overflow:hidden;">
-            <div style="height:100%;width:${Math.min(100, c.busyPct)}%;background:${c.busyPct > 85 ? 'var(--err)' : 'var(--accent)'};"></div>
+            <div style="height:100%;width:${Math.min(100, pct)}%;background:${pct > 85 ? 'var(--err)' : 'var(--accent)'};"></div>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       // IPC table
       const pairs = (r.trace.ipc?.pairs ?? []).slice(0, 8);
@@ -774,7 +777,7 @@
         <thead><tr><th>Client -> Server</th><th>Calls</th><th>p50 µs</th><th>p99 µs</th><th>Max µs</th></tr></thead>
         <tbody>${pairs.length ? pairs.map((p) => `
           <tr>
-            <td>${esc(p.client)} -> ${esc(p.server)}</td>
+            <td>${esc(p.client?.label || p.client)} -> ${esc(p.server?.label || p.server)}</td>
             <td>${p.roundTrip.n}</td>
             <td>${p.roundTrip.p50}</td>
             <td>${p.roundTrip.p99}</td>
@@ -808,8 +811,21 @@
 
       const nodes = bf.graph?.nodes ?? [];
       $('boot-graph').innerHTML = nodes.length
-        ? nodes.map((n, i) => `<div>${String(i + 1).padStart(2, '0')}. <span style="color:var(--text);">${esc(n.label || n.cmd || n.id)}</span> <span style="color:var(--muted);">(L${n.line ?? '?'}${n.waitsFor ? ' waits for ' + esc(n.waitsFor) : ''})</span></div>`).join('')
+        ? nodes.map((n, i) => {
+            const prov = n.provides?.length ? ` -> ${n.provides.join(', ')}` : '';
+            const req = n.requires?.length ? ` (needs ${n.requires.join(', ')})` : '';
+            return `<div>${String(i + 1).padStart(2, '0')}. <span style="color:var(--accent);">[${esc(n.stage || 'proc')}]</span> <span style="color:var(--text);">${esc(n.cmd || n.id)}</span> <span style="color:var(--muted);">L${n.line ?? '?'}${esc(prov)}${esc(req)}</span></div>`;
+          }).join('')
         : '<div>No boot script commands parsed.</div>';
+    }
+
+    function fmtMs(ms) {
+      if (ms == null || Number.isNaN(ms)) return '';
+      try {
+        return new Date(ms).toISOString().slice(11, 23);
+      } catch {
+        return String(ms);
+      }
     }
 
     function renderSnapshot(r) {
@@ -817,7 +833,13 @@
       if (!sn) return;
       const dls = sn.deadlocks ?? [];
       $('deadlock-banner').innerHTML = dls.length
-        ? dls.map((c) => `<div class="finding sev-critical"><div class="f-head"><span class="tag tag-critical">DEADLOCK CYCLE</span> ${esc(c.cycle.map((n) => n.label || n).join(' -> '))}</div></div>`).join('')
+        ? dls.map((c) => {
+            const chain = (c.members || c.cycle || [])
+              .map((m) => (typeof m === 'string' ? m : `${m.process}/${m.tid} (${m.via || m.state})`))
+              .join(' -> ');
+            const label = c.exact ? 'DEADLOCK CYCLE' : 'PROBABLE DEADLOCK';
+            return `<div class="finding sev-critical"><div class="f-head"><span class="tag tag-critical">${label}</span> ${esc(chain)} -> back to start</div></div>`;
+          }).join('')
         : '<div style="font-family:var(--mono);font-size:12px;color:var(--ok);">No wait-for deadlock cycles detected in pidin snapshot.</div>';
 
       const threads = (sn.pidin?.threads ?? []).slice(0, 40);
@@ -826,10 +848,10 @@
         <tbody>${threads.map((t) => `
           <tr>
             <td>${t.pid}/${t.tid}</td>
-            <td>${esc(t.name)}</td>
+            <td>${esc(t.process || t.name)}</td>
             <td>${esc(t.prio ?? '')}${esc(t.policy ?? '')}</td>
             <td style="color:${/REPLY|MUTEX|SEND/.test(t.state) ? 'var(--warn)' : t.state === 'RUNNING' ? 'var(--ok)' : 'inherit'}">${esc(t.state)}</td>
-            <td>${esc(t.blockedOn || '-')}</td>
+            <td>${esc(t.blocked || '-')}</td>
           </tr>`).join('')}
         </tbody>
       `;
@@ -839,9 +861,9 @@
         <thead><tr><th>Time</th><th>Sev</th><th>Process</th><th>Message</th></tr></thead>
         <tbody>${logs.map((e) => `
           <tr>
-            <td>${esc(e.time || e.timestamp || '')}</td>
+            <td>${esc(fmtMs(e.ms) || e.time || '')}</td>
             <td style="color:${e.severity <= 2 ? 'var(--crit)' : e.severity === 3 ? 'var(--warn)' : 'var(--muted)'}">${esc(e.severityName || e.severity)}</td>
-            <td>${esc(e.process || e.buffer || '')}</td>
+            <td>${esc(e.bufferSet || e.process || e.buffer || '')}${e.tid != null ? '/' + e.tid : ''}</td>
             <td style="white-space:normal;">${esc(e.message)}</td>
           </tr>`).join('')}
         </tbody>
