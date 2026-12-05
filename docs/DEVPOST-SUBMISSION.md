@@ -6,7 +6,7 @@
 - Tagline (<= 100 chars): `Browser studio, CLI, and MCP server for QNX 8.0 .kev traces, mkifs buildfiles, and snapshots`
 - Live demo URL: `https://khanglvm.github.io/neutrinolens/web/`
 - GitHub repository: `https://github.com/khanglvm/neutrinolens`
-- Codelab / tutorial link: `https://github.com/khanglvm/neutrinolens/blob/main/docs/CODELAB.md`
+- Codelab / tutorial link: `https://github.com/khanglvm/neutrinolens/blob/main/docs/CODELAB.md` (published article: `https://dev.to/l_vminhkhang_9dd96560/qnx-80-debugging-codelab-catching-binary-kev-priority-inversions-io-pkt-migrations-and-pidin-2ch6`)
 - Demo video local file (upload to YouTube as Unlisted or Public): `/Volumes/Bulk/neutrinolens-demo/neutrinolens-demo-1080p.mp4` (2 min 16 sec, 1920x1080, narrated)
 - Gallery screenshots:
   - `docs/screenshots/ecu-overview.png`
